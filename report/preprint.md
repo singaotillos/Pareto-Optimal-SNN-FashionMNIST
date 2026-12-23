@@ -97,7 +97,9 @@ Balanced Conv-SNN activity (mean ± std): Conv1 **4.48% ± 0.52%**, Conv2 **14.8
 
 ### 3.3 Pareto front
 
-The final Pareto plot (in the notebook) places models on the accuracy (higher is better) vs. estimated energy (lower is better) plane. The Balanced Conv-SNN lies in the Pareto-superior region relative to the ANN baseline (lower energy and higher/comparable accuracy). The 5-seed benchmark confirms this point is not a single-run artifact.
+The final Pareto plot places models on the accuracy (higher is better) vs. estimated energy (lower is better) plane. The Balanced Conv-SNN lies in the Pareto-superior region relative to the ANN baseline (lower energy and higher/comparable accuracy). The 5-seed benchmark confirms this point is not a single-run artifact.
+
+![Accuracy?energy Pareto frontier (ANN vs. SNN)](../pareto_frontier_snn_en.png)
 
 ## 4. Discussion
 

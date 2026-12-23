@@ -56,6 +56,13 @@ An independent mini research project (Master's / engineering level) exploring **
 - Code: https://github.com/singaotillos/Pareto-Optimal-SNN-FashionMNIST
 - DOI: *(to be added after the Zenodo v1.0.0 release)*
 
+## How to Cite
+
+If you use this work, please cite it (see `CITATION.cff`):
+
+> Lmaimouni, A. (2026). *Sparse Spiking Convolutional Networks for Frugal AI: An Accuracy-Energy Pareto Study on Fashion-MNIST* (v1.0.0). Independent Researcher, Tangier, Morocco. https://github.com/singaotillos/Pareto-Optimal-SNN-FashionMNIST
+
+
 ## Reproduce
 
 ### Option A — Google Colab (recommended)
