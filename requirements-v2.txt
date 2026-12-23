@@ -1,0 +1,5 @@
+torch==2.5.1
+torchvision==0.20.1
+snntorch==0.9.1
+numpy==1.26.4
+matplotlib==3.9.2
