@@ -142,12 +142,12 @@ def eval_snn(model, test_loader, device) -> tuple[float, float, float, float]:
         for data, targets in test_loader:
             data, targets = data.to(device), targets.to(device)
             out, r1, r2 = model(data)
-            r1_list.append(r1.item())
-            r2_list.append(r2.item())
+            r1_list.append(r1.item() * targets.size(0))
+            r2_list.append(r2.item() * targets.size(0))
             correct += (out.argmax(1) == targets).sum().item()
             total += targets.size(0)
     acc = 100.0 * correct / total
-    mr1, mr2 = float(np.mean(r1_list)), float(np.mean(r2_list))
+    mr1, mr2 = float(sum(r1_list) / total), float(sum(r2_list) / total)
     # Analytical SOP energy (same assumption as notebook)
     ops_conv1 = (8 * 9 * 28 * 28) * 4.6e-6
     ops_conv2 = 4 * mr1 * (16 * 8 * 9 * 14 * 14) * 0.9e-6
@@ -157,7 +157,7 @@ def eval_snn(model, test_loader, device) -> tuple[float, float, float, float]:
 
 
 def summarize(values: list[float]) -> dict[str, float]:
-    return {"mean": float(np.mean(values)), "std": float(np.std(values)), "min": float(np.min(values)), "max": float(np.max(values))}
+    return {"mean": float(np.mean(values)), "std": float(np.std(values, ddof=1)) if len(values) > 1 else None, "min": float(np.min(values)), "max": float(np.max(values))}
 
 
 def main() -> None:
@@ -174,8 +174,10 @@ def main() -> None:
     parser.add_argument("--lambda-reg", type=float, default=0.08)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--data-root", default="./data")
-    parser.add_argument("--out", default="results/seed_benchmark.json")
+    parser.add_argument("--out", default="results/seed_benchmark_rerun.json")
     args = parser.parse_args()
+    if len(set(args.seeds)) != len(args.seeds) or len(args.seeds) < 2:
+        parser.error("Supply at least two distinct seeds for sample SD")
     ann_epoch_budgets = sorted(set(args.epochs_ann))
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

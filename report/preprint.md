@@ -5,11 +5,13 @@
 **Date:** 2026-04-11  
 **Keywords:** frugal AI, Green AI, spiking neural networks, SNN, neuromorphic computing, sparsity, event-driven encoding, membrane potential readout, energy consumption, Fashion-MNIST
 
+> **Revision note (v2 development):** historical accuracy figures are unchanged. Dense-input energy accounting is corrected below; the original figure and JSON are archived exploratory evidence. See [scientific corrections](../docs/scientific-corrections.md) and [v2 protocol](../docs/research-v2.md). No new physical energy measurements or v2 model results have been obtained.
+
 ---
 
 ## Abstract
 
-The energy cost of AI inference limits deployment at scale, especially on edge devices. Spiking Neural Networks (SNNs) promise lower compute by communicating through sparse binary events. We present a step-by-step experimental study on Fashion-MNIST comparing a dense ANN baseline with a family of SNNs, progressively optimizing the accuracy/energy trade-off. Starting from a standard LIF SNN (80.44%, 1.812 µJ/image equivalent) we identify two bottlenecks: the number of simulation time steps (T) and dense input presentation. Event-driven rate coding reduces estimated energy to 0.209 µJ/image (-77.6% vs. ANN) at 81.03% accuracy. We then introduce a convolutional SNN with membrane-potential readout and differentiable spike-activity regularization. A fixed-seed, 5-run benchmark (Tesla T4) confirms the balanced configuration (T=4, λ=0.08): **87.71% ± 0.37%** accuracy at **0.300 ± 0.004 µJ/image** (estimated SOP energy), versus **85.59% ± 0.39%** for the ANN (2 epochs) and **87.34% ± 0.21%** for the ANN (6 epochs, iso-epoch) at **0.935 µJ/image** (analytical). The result is Pareto-dominant versus the original ANN baseline and comparable-to-slightly-higher in mean accuracy than the iso-epoch ANN at ~68% lower estimated inference energy. We discuss why sparsity does not automatically reduce GPU energy, and we report limitations (analytical energy model, simple baselines, single dataset).
+The energy cost of AI inference limits deployment at scale, especially on edge devices. Spiking Neural Networks (SNNs) promise lower compute by communicating through sparse binary events. We present a step-by-step experimental study on Fashion-MNIST comparing a dense ANN baseline with a family of SNNs, progressively optimizing the accuracy/energy trade-off. Starting from a standard LIF SNN (80.44%, 9.239 µJ/image corrected arithmetic proxy) we identify two bottlenecks: the number of simulation time steps (T) and dense input presentation. Event-driven rate coding reduces estimated energy to 0.209 µJ/image (-77.6% vs. ANN) at 81.03% accuracy. We then introduce a convolutional SNN with membrane-potential readout and differentiable spike-activity regularization. A fixed-seed, 5-run benchmark (Tesla T4) confirms the balanced configuration (T=4, λ=0.08): **87.71% ± 0.37%** accuracy at **0.300 ± 0.004 µJ/image** (estimated SOP energy), versus **85.59% ± 0.39%** for the ANN (2 epochs) and **87.34% ± 0.21%** for the ANN (6 epochs, iso-epoch) at **0.935 µJ/image** (analytical). The result is Pareto-dominant versus the original ANN baseline and comparable-to-slightly-higher in mean accuracy than the iso-epoch ANN at ~68% lower estimated inference energy. We discuss why sparsity does not automatically reduce GPU energy, and we report limitations (analytical energy model, simple baselines, single dataset).
 
 ## 1. Introduction
 
@@ -55,11 +57,11 @@ All SNNs use `fast_sigmoid` surrogate gradients for backpropagation through spik
 ### 2.4 Metrics
 
 1. **Top-1 accuracy** on the test set (%).
-2. **Measured GPU energy** during inference (J) via CodeCarbon (`EmissionsTracker`).
+2. **CodeCarbon component-level energy estimate** during inference (J) via CodeCarbon (`EmissionsTracker`).
 3. **Activity rate (sparsity):** average fraction of neurons emitting a spike per time step.
 4. **Estimated SOP energy** (µJ/image), analytical model:
    - ANN: `N_MAC × 4.6 pJ` (dense MAC reference).
-   - SNN: `T × N_active_synapses × 0.9 pJ` for event-driven layers; dense static layers counted as MACs when computed once per image.
+   - SNN: `T × N_active_synapses × 0.9 pJ` for event-driven layers; continuous dense inputs counted as MACs on each evaluation (once if cached).
    - Reference values are order-of-magnitude (45 nm / neuromorphic literature; similar spirit to Intel Loihi SOP costs).
 
 ## 3. Results
@@ -80,12 +82,12 @@ Balanced Conv-SNN activity (mean ± std): Conv1 **4.48% ± 0.52%**, Conv2 **14.8
 
 ### 3.2 Exploratory ablation (single run, Experiments 1 ± 9)
 
-| Model | Accuracy | GPU energy | Input / hidden activity | SOP energy | vs. ANN |
+| Model | Accuracy | CodeCarbon energy | Input / hidden activity | SOP energy | vs. ANN |
 |---|---:|---:|---:|---:|---:|
 | ANN | 85.99% | 69.43 J | 100% / 100% | 0.935 µJ | ? |
-| SNN T=10 | 80.44% | 82.72 J | dense / 26.60% | 1.812 µJ | +93.8% |
-| SNN T=4 | 80.34% | 83.11 J | dense / 32.45% | 0.726 µJ | -22.3% |
-| SNN T=2 | 72.48% | 72.85 J | dense / 42.73% | 0.363 µJ | -61.2% (low acc.) |
+| SNN T=10 | 80.44% | 82.72 J | dense / 26.60% | 9.239 µJ | +888.1% |
+| SNN T=4 | 80.34% | 83.11 J | dense / 32.45% | 3.696 µJ | +295.3% |
+| SNN T=2 | 72.48% | 72.85 J | dense / 42.73% | 1.848 µJ | +97.7% (low acc.) |
 | Event-Driven SNN T=4 | 81.03% | ? | 28.54% / 30.97% | 0.209 µJ | -77.6% |
 | Conv-Event-SNN (rate coding) | 80.44% | ? | 28.54% in / 9.17% conv | 0.126 µJ | -86.5% |
 | Direct-Coding Conv-SNN | 81.30% | ? | 36.61% / 24.96% | 1.724 µJ | +84.4% |
@@ -93,7 +95,7 @@ Balanced Conv-SNN activity (mean ± std): Conv1 **4.48% ± 0.52%**, Conv2 **14.8
 | Pareto Conv-SNN (λ=0.5) | 77.38% | ? | 0.36% / 5.09% | 0.264 µJ | -71.8% |
 | **Balanced Conv-SNN (λ=0.08)** | **87.40%** | ? | **4.45% / 14.54%** | **0.300 µJ** | **-67.9%** |
 
-**Observations.** (1) The standard SNN is sparse but uses more GPU energy than the ANN: dense hardware does not exploit zeros. (2) Accuracy saturates at T=4; larger T wastes compute. (3) The dense first layer dominates SOP cost. (4) Rate-coded input makes both layers event-driven. (5) Convolution reduces energy but rate-coded conv alone does not close the accuracy gap. (6) Direct static encoding improves feature extraction but makes the first conv dense. (7) Membrane-potential readout reaches 89.79% (above ANN) but at higher energy. (8) Strong sparsity regularization collapses activity and accuracy. (9) Moderate regularization (λ=0.08) yields the Pareto-dominant balanced point.
+**Observations.** (1) The standard SNN is sparse but uses more GPU energy than the ANN: dense hardware does not exploit zeros. (2) The single-run sweep suggests an accuracy plateau around T=4; controlled repetitions are required. (3) The dense first layer dominates SOP cost. (4) Rate-coded input makes both layers event-driven. (5) Convolution reduces energy but rate-coded conv alone does not close the accuracy gap. (6) Direct static encoding improves feature extraction but makes the first conv dense. (7) Membrane-potential readout reaches 89.79% (above ANN) but at higher energy. (8) Strong sparsity regularization collapses activity and accuracy. (9) Moderate regularization (λ=0.08) yields the Pareto-dominant balanced point.
 
 ### 3.3 Pareto front
 
@@ -104,14 +106,14 @@ The final Pareto plot places models on the accuracy (higher is better) vs. estim
 ## 4. Discussion
 
 1. **Sparsity is necessary but not sufficient.** Algorithmic sparsity only translates into real savings on event-driven/sparse hardware. On GPUs, sparse SNNs can be *more* expensive.
-2. **T is a latency–accuracy–energy knob.** T=4 is the saturation point for this task; larger T increases cost with no gain.
+2. **T is a latency–accuracy–energy knob.** T=4 is a candidate based on one exploratory sweep; saturation is not established across seeds or architectures.
 3. **Input encoding determines first-layer cost.** Dense inputs erase much of the SNN advantage; rate coding restores end-to-end event-driven computation.
 4. **Readout matters.** Membrane-potential readout preserves continuous information lost by spike-count summation and improves accuracy.
 5. **Regularization controls the Pareto trade-off.** The spike-rate penalty λ moves the model along an accuracy–sparsity frontier; λ=0.08 is a practical balance in this study.
 
 ## 5. Limitations
 
-- **Single run:** no fixed random seeds and no mean±std over multiple runs; results are indicative.
+- **Statistical scope:** exploratory ablations are single-run; main benchmark has five fixed seeds and population SD. The paired 95% Student interval for SNN minus 6-epoch ANN accuracy is approximately [-0.32,+1.05] percentage points. Neither superiority nor equivalence is established.
 - **Analytical energy model:** pJ/op constants are order-of-magnitude assumptions, not measurements on neuromorphic silicon.
 - **CodeCarbon granularity:** measures whole-machine inference energy, including overhead.
 - **Simple baseline:** ANN is an MLP; a capacity-matched CNN baseline would strengthen the comparison.
@@ -120,7 +122,7 @@ The final Pareto plot places models on the accuracy (higher is better) vs. estim
 
 ## 6. Future Work
 
-- Fix seeds and report mean ± std over 3–5 runs (and confidence intervals).
+- Expand fixed-seed confirmation, report sample SD and prespecified confidence intervals.
 - Add a matched CNN baseline and parameter/FLOP/SOP accounting table.
 - Sweep λ to trace the full Pareto front; try L1-on-spikes per layer.
 - Evaluate latency/TTFS coding and surrogate-gradient variants.
@@ -133,6 +135,10 @@ The final Pareto plot places models on the accuracy (higher is better) vs. estim
 - Platform: Google Colab Tesla T4 GPU (or equivalent CUDA GPU).
 
 ## References
+
+- Sorbaro et al. (2020). Optimizing the energy consumption of spiking neural networks for neuromorphic applications. DOI: 10.3389/fnins.2020.00662.
+- Horowitz (2014). Computing’s energy problem. DOI: 10.1109/ISSCC.2014.6757323.
+- NeuroBench (2025). A framework for benchmarking neuromorphic computing algorithms and systems. DOI: 10.1038/s41467-025-56739-4.
 
 [1] Eshraghian, J. K., et al. (2023). *Training Spiking Neural Networks Using Lessons From Deep Learning*. Proceedings of the IEEE. arXiv:2109.12894.
 

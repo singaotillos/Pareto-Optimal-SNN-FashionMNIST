@@ -20,8 +20,9 @@ keywords:
   - snntorch
 license: MIT
 abstract: >-
-  An experimental study comparing ANN and SNN models on Fashion-MNIST,
-  showing a balanced convolutional SNN (membrane-potential readout, spike-rate
-  regularization) that is Pareto-dominant versus an ANN baseline: 87.40%
-  accuracy at 0.300 uJ/image (estimated SOP energy), compared with 85.99% at
-  0.935 uJ/image.
+  Exploratory Fashion-MNIST ANN/SNN comparison. The historical five-seed
+  benchmark reports mean accuracy 87.71% for a compact Conv-SNN versus 87.34%
+  for a six-epoch MLP, with an arithmetic-only energy proxy of 0.300 and
+  0.935 uJ/image respectively. Accuracy superiority and physical energy
+  savings are not established. The v2 development protocol adds matched
+  comparisons and held-out validation; new results are pending.
