@@ -106,3 +106,7 @@ difference, flags the lower bound relative to zero and minus the margin, and
 documents assumptions. It does not account for test-sample uncertainty or
 multiple comparisons. Do not claim statistical equivalence from a failure to
 reject superiority.
+
+## v2.2 execution
+
+See the [preregistration and execution checklist](research-v2.2.md) and `src.select_v2` for the automatic primary contrast selection.

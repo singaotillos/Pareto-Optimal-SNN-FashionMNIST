@@ -1,7 +1,7 @@
 # Reducing AI Energy Consumption: ANN vs. SNN on Fashion-MNIST
 
-> **Research v2.1 — development branch.** No new trained v2 results are claimed.
-> See [controlled validation protocol](docs/research-v2.md), [scientific corrections](docs/scientific-corrections.md), [v2.1 audit](docs/audit-v2.1.md), [architecture](docs/architecture-v2.md), [literature](docs/literature-v2.md), and [Colab GPU notebook](notebook/Research_v2_1_Colab.ipynb).
+> **Research v2.2 — GPU execution pending.** No new trained v2 results are claimed.
+> See [v2.2 execution and preregistration](docs/research-v2.2.md), [controlled validation protocol](docs/research-v2.md), [scientific corrections](docs/scientific-corrections.md), [v2.1 audit](docs/audit-v2.1.md), [architecture](docs/architecture-v2.md), [literature](docs/literature-v2.md), and [Colab GPU notebook](notebook/Research_v2_1_Colab.ipynb).
 > The historical results below use population SD and an arithmetic-only energy proxy;
 > the architecture-matched CNN comparison and physical validation are still pending.
 > The original plot is retained as historical, not a validated Pareto frontier.

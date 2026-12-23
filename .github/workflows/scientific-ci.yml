@@ -25,3 +25,4 @@ jobs:
       - run: python -m src.plot_v2 results/exploratory_v1_corrected.json --log-energy --out /tmp/historical-exploratory.svg
       - run: python -m src.research_v2 --help
       - run: python -m src.lock_v2 --help
+      - run: python -m src.select_v2 --help
