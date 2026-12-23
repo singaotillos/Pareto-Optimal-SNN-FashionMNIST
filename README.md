@@ -10,11 +10,11 @@ An independent mini research project (Master's / engineering level) exploring **
 
 ### Fixed-seed multi-run benchmark (5 seeds, Tesla T4)
 
-| Model | Accuracy (mean ? std) | Estimated energy (SOP) | Conv1 / Conv2 activity | vs. ANN energy |
+| Model | Accuracy (mean ± std) | Estimated energy (SOP) | Conv1 / Conv2 activity | vs. ANN energy |
 |---|---:|---:|---:|---:|
-| ANN (2 epochs, original budget) | 85.59% ? 0.39% | 0.935 ?J/image (analytical) | 100% / 100% | Baseline |
-| ANN (6 epochs, iso-epoch budget) | 87.34% ? 0.21% | 0.935 ?J/image (analytical) | 100% / 100% | Baseline |
-| **Balanced Conv-SNN (T=4, ?=0.08, 6 epochs)** | **87.71% ? 0.37%** | **0.300 ? 0.004 ?J/image** | **4.48% ? 0.52% / 14.83% ? 0.51%** | **-67.9%** |
+| ANN (2 epochs, original budget) | 85.59% ± 0.39% | 0.935 µJ/image (analytical) | 100% / 100% | Baseline |
+| ANN (6 epochs, iso-epoch budget) | 87.34% ± 0.21% | 0.935 µJ/image (analytical) | 100% / 100% | Baseline |
+| **Balanced Conv-SNN (T=4, λ=0.08, 6 epochs)** | **87.71% ± 0.37%** | **0.300 ± 0.004 µJ/image** | **4.48% ± 0.52% / 14.83% ± 0.51%** | **-67.9%** |
 
 > Fixed-seed multi-run protocol (`--seeds 42 123 2026 7 999`), GPU: Tesla T4. ANN energy is analytical (fixed by architecture, 4.6 pJ/MAC). SNN energy is estimated from measured spike rates (0.9 pJ/SOP). Raw per-seed values: `results/seed_benchmark.json`.
 
@@ -22,19 +22,19 @@ An independent mini research project (Master's / engineering level) exploring **
 
 | Model | Accuracy | Neural activity | Estimated energy (SOP) | vs. ANN energy |
 |---|---:|---:|---:|---:|
-| Classic ANN (baseline) | 85.99% | 100% | 0.935 ?J/image | Baseline |
-| Standard SNN (T=10) | 80.44% | 26.60% | 1.812 ?J/image | +93.8% |
-| Optimized SNN (T=4) | 80.34% | 32.45% | 0.726 ?J/image | -22.3% |
-| Event-Driven SNN (T=4, rate coding) | 81.03% | 28.54% (in) / 30.97% (hid) | 0.209 ?J/image | -77.6% |
-| Conv-Event-SNN (T=4, rate coding) | 80.44% | 28.54% (in) / 9.17% (conv) | 0.126 ?J/image | -86.5% |
-| Direct-Coding Conv-SNN (T=4) | 81.30% | 36.61% / 24.96% | 1.724 ?J/image | +84.4% |
-| Membrane-Readout Conv-SNN (T=4, ?=0.05) | 89.79% | 37.39% / 20.20% | 1.082 ?J/image | +15.7% |
-| Pareto Conv-SNN (T=4, ?=0.5) | 77.38% | 0.36% / 5.09% | 0.264 ?J/image | -71.8% |
-| **Balanced Conv-SNN (T=4, ?=0.08)** | **87.40%** | **4.45% / 14.54%** | **0.300 ?J/image** | **-67.9%** |
+| Classic ANN (baseline) | 85.99% | 100% | 0.935 µJ/image | Baseline |
+| Standard SNN (T=10) | 80.44% | 26.60% | 1.812 µJ/image | +93.8% |
+| Optimized SNN (T=4) | 80.34% | 32.45% | 0.726 µJ/image | -22.3% |
+| Event-Driven SNN (T=4, rate coding) | 81.03% | 28.54% (in) / 30.97% (hid) | 0.209 µJ/image | -77.6% |
+| Conv-Event-SNN (T=4, rate coding) | 80.44% | 28.54% (in) / 9.17% (conv) | 0.126 µJ/image | -86.5% |
+| Direct-Coding Conv-SNN (T=4) | 81.30% | 36.61% / 24.96% | 1.724 µJ/image | +84.4% |
+| Membrane-Readout Conv-SNN (T=4, λ=0.05) | 89.79% | 37.39% / 20.20% | 1.082 µJ/image | +15.7% |
+| Pareto Conv-SNN (T=4, λ=0.5) | 77.38% | 0.36% / 5.09% | 0.264 µJ/image | -71.8% |
+| **Balanced Conv-SNN (T=4, λ=0.08)** | **87.40%** | **4.45% / 14.54%** | **0.300 µJ/image** | **-67.9%** |
 
 > GPU energy measured with [CodeCarbon](https://mlco2.github.io/codecarbon/) on a Tesla T4 (Google Colab). The SOP estimate uses order-of-magnitude assumptions (4.6 pJ/MAC for ANN dense ops, 0.9 pJ/SOP for event-driven SNN ops; neuromorphic-hardware-inspired reference, e.g. Intel Loihi).
 
-**Headline finding:** across 5 fixed seeds, the Balanced Conv-SNN reaches **87.71% ? 0.37%** at **0.300 ? 0.004 ?J/image**, versus **85.59% ? 0.39%** (ANN, 2 epochs) and **87.34% ? 0.21%** (ANN, 6 epochs) at **0.935 ?J/image**. This confirms a Pareto-dominant accuracy/energy trade-off versus the original ANN baseline, with comparable-to-slightly-higher mean accuracy than the iso-epoch ANN at ~68% lower estimated inference energy.
+**Headline finding:** across 5 fixed seeds, the Balanced Conv-SNN reaches **87.71% ± 0.37%** at **0.300 ± 0.004 µJ/image**, versus **85.59% ± 0.39%** (ANN, 2 epochs) and **87.34% ± 0.21%** (ANN, 6 epochs) at **0.935 µJ/image**. This confirms a Pareto-dominant accuracy/energy trade-off versus the original ANN baseline, with comparable-to-slightly-higher mean accuracy than the iso-epoch ANN at ~68% lower estimated inference energy.
 
 ## What the Experiments Show
 
@@ -96,11 +96,11 @@ This writes `results/seed_benchmark.json` with mean ± std over fixed seeds (ANN
 
 ## Limitations (Honest)
 
-- **Statistical scope:** the flagship ANN vs. Balanced Conv-SNN comparison uses 5 fixed seeds (mean?std/min/max in `results/seed_benchmark.json`); the 9-experiment ablation table is single-run/exploratory.
+- **Statistical scope:** the flagship ANN vs. Balanced Conv-SNN comparison uses 5 fixed seeds (mean±std/min/max in `results/seed_benchmark.json`); the 9-experiment ablation table is single-run/exploratory.
 - **GPU determinism:** fixed seeds and deterministic flags are used, but bit-exact results can still vary across GPU hardware/drivers.
 - **GPU energy (CodeCarbon):** machine-level measurement (includes data loading/overhead), not isolated neural compute; hence the complementary SOP estimate.
 - **SOP estimate is analytical:** pJ/op values are literature order-of-magnitude assumptions, not measurements on real neuromorphic hardware.
-- **Short training:** 2?6 epochs depending on experiment; sufficient for comparative trends, not SOTA.
+- **Short training:** 2 ± 6 epochs depending on experiment; sufficient for comparative trends, not SOTA.
 - **Benchmark scope:** Fashion-MNIST only; generalization to harder datasets (CIFAR-10, DVS Gesture, N-MNIST) is future work.
 - **Fairness caveat:** the ANN baseline is a simple MLP; a stronger ANN/CNN baseline should be included for a strict architecture-matched comparison.
 

@@ -9,7 +9,7 @@
 
 ## Abstract
 
-The energy cost of AI inference limits deployment at scale, especially on edge devices. Spiking Neural Networks (SNNs) promise lower compute by communicating through sparse binary events. We present a step-by-step experimental study on Fashion-MNIST comparing a dense ANN baseline with a family of SNNs, progressively optimizing the accuracy/energy trade-off. Starting from a standard LIF SNN (80.44%, 1.812 ?J/image equivalent) we identify two bottlenecks: the number of simulation time steps (T) and dense input presentation. Event-driven rate coding reduces estimated energy to 0.209 ?J/image (-77.6% vs. ANN) at 81.03% accuracy. We then introduce a convolutional SNN with membrane-potential readout and differentiable spike-activity regularization. A fixed-seed, 5-run benchmark (Tesla T4) confirms the balanced configuration (T=4, ?=0.08): **87.71% ? 0.37%** accuracy at **0.300 ? 0.004 ?J/image** (estimated SOP energy), versus **85.59% ? 0.39%** for the ANN (2 epochs) and **87.34% ? 0.21%** for the ANN (6 epochs, iso-epoch) at **0.935 ?J/image** (analytical). The result is Pareto-dominant versus the original ANN baseline and comparable-to-slightly-higher in mean accuracy than the iso-epoch ANN at ~68% lower estimated inference energy. We discuss why sparsity does not automatically reduce GPU energy, and we report limitations (analytical energy model, simple baselines, single dataset).
+The energy cost of AI inference limits deployment at scale, especially on edge devices. Spiking Neural Networks (SNNs) promise lower compute by communicating through sparse binary events. We present a step-by-step experimental study on Fashion-MNIST comparing a dense ANN baseline with a family of SNNs, progressively optimizing the accuracy/energy trade-off. Starting from a standard LIF SNN (80.44%, 1.812 µJ/image equivalent) we identify two bottlenecks: the number of simulation time steps (T) and dense input presentation. Event-driven rate coding reduces estimated energy to 0.209 µJ/image (-77.6% vs. ANN) at 81.03% accuracy. We then introduce a convolutional SNN with membrane-potential readout and differentiable spike-activity regularization. A fixed-seed, 5-run benchmark (Tesla T4) confirms the balanced configuration (T=4, λ=0.08): **87.71% ± 0.37%** accuracy at **0.300 ± 0.004 µJ/image** (estimated SOP energy), versus **85.59% ± 0.39%** for the ANN (2 epochs) and **87.34% ± 0.21%** for the ANN (6 epochs, iso-epoch) at **0.935 µJ/image** (analytical). The result is Pareto-dominant versus the original ANN baseline and comparable-to-slightly-higher in mean accuracy than the iso-epoch ANN at ~68% lower estimated inference energy. We discuss why sparsity does not automatically reduce GPU energy, and we report limitations (analytical energy model, simple baselines, single dataset).
 
 ## 1. Introduction
 
@@ -66,34 +66,34 @@ All SNNs use `fast_sigmoid` surrogate gradients for backpropagation through spik
 
 ### 3.1 Fixed-seed multi-run benchmark (main confirmation)
 
-Protocol: 5 fixed seeds (`42, 123, 2026, 7, 999`), Tesla T4 GPU, Fashion-MNIST. The ANN was evaluated at both 2 epochs (original baseline budget) and 6 epochs (iso-epoch budget). The Balanced Conv-SNN used 6 epochs and ?=0.08. ANN SOP energy is analytical (architecture-fixed); SNN SOP energy is estimated from measured spike rates per run.
+Protocol: 5 fixed seeds (`42, 123, 2026, 7, 999`), Tesla T4 GPU, Fashion-MNIST. The ANN was evaluated at both 2 epochs (original baseline budget) and 6 epochs (iso-epoch budget). The Balanced Conv-SNN used 6 epochs and λ=0.08. ANN SOP energy is analytical (architecture-fixed); SNN SOP energy is estimated from measured spike rates per run.
 
-| Model | Accuracy (mean ? std) | Min / Max | Estimated energy (SOP) | vs. ANN energy |
+| Model | Accuracy (mean ± std) | Min / Max | Estimated energy (SOP) | vs. ANN energy |
 |---|---:|---:|---:|---:|
-| ANN (2 epochs) | 85.59% ? 0.39% | 85.10% / 86.23% | 0.935 ?J (analytical) | Baseline |
-| ANN (6 epochs) | 87.34% ? 0.21% | 87.09% / 87.62% | 0.935 ?J (analytical) | Baseline |
-| **Balanced Conv-SNN (T=4, ?=0.08, 6 epochs)** | **87.71% ? 0.37%** | **87.12% / 88.24%** | **0.300 ? 0.004 ?J** | **-67.9%** |
+| ANN (2 epochs) | 85.59% ± 0.39% | 85.10% / 86.23% | 0.935 µJ (analytical) | Baseline |
+| ANN (6 epochs) | 87.34% ± 0.21% | 87.09% / 87.62% | 0.935 µJ (analytical) | Baseline |
+| **Balanced Conv-SNN (T=4, λ=0.08, 6 epochs)** | **87.71% ± 0.37%** | **87.12% / 88.24%** | **0.300 ± 0.004 µJ** | **-67.9%** |
 
-Balanced Conv-SNN activity (mean ? std): Conv1 **4.48% ? 0.52%**, Conv2 **14.83% ? 0.51%**.
+Balanced Conv-SNN activity (mean ± std): Conv1 **4.48% ± 0.52%**, Conv2 **14.83% ± 0.51%**.
 
 **Interpretation.** The multi-seed result confirms the single-run finding: the balanced SNN is Pareto-dominant versus the original 2-epoch ANN baseline (higher accuracy, much lower estimated energy). Against the stronger 6-epoch ANN baseline, it retains ~68% lower estimated energy with comparable-to-slightly-higher mean accuracy (87.71% vs. 87.34%; intervals overlap, so we do not claim a large accuracy gain over the iso-epoch ANN). Raw per-seed values are provided in `results/seed_benchmark.json`.
 
-### 3.2 Exploratory ablation (single run, Experiments 1?9)
+### 3.2 Exploratory ablation (single run, Experiments 1 ± 9)
 
 | Model | Accuracy | GPU energy | Input / hidden activity | SOP energy | vs. ANN |
 |---|---:|---:|---:|---:|---:|
-| ANN | 85.99% | 69.43 J | 100% / 100% | 0.935 ?J | ? |
-| SNN T=10 | 80.44% | 82.72 J | dense / 26.60% | 1.812 ?J | +93.8% |
-| SNN T=4 | 80.34% | 83.11 J | dense / 32.45% | 0.726 ?J | -22.3% |
-| SNN T=2 | 72.48% | 72.85 J | dense / 42.73% | 0.363 ?J | -61.2% (low acc.) |
-| Event-Driven SNN T=4 | 81.03% | ? | 28.54% / 30.97% | 0.209 ?J | -77.6% |
-| Conv-Event-SNN (rate coding) | 80.44% | ? | 28.54% in / 9.17% conv | 0.126 ?J | -86.5% |
-| Direct-Coding Conv-SNN | 81.30% | ? | 36.61% / 24.96% | 1.724 ?J | +84.4% |
-| Membrane-Readout Conv-SNN (?=0.05) | 89.79% | ? | 37.39% / 20.20% | 1.082 ?J | +15.7% |
-| Pareto Conv-SNN (?=0.5) | 77.38% | ? | 0.36% / 5.09% | 0.264 ?J | -71.8% |
-| **Balanced Conv-SNN (?=0.08)** | **87.40%** | ? | **4.45% / 14.54%** | **0.300 ?J** | **-67.9%** |
+| ANN | 85.99% | 69.43 J | 100% / 100% | 0.935 µJ | ? |
+| SNN T=10 | 80.44% | 82.72 J | dense / 26.60% | 1.812 µJ | +93.8% |
+| SNN T=4 | 80.34% | 83.11 J | dense / 32.45% | 0.726 µJ | -22.3% |
+| SNN T=2 | 72.48% | 72.85 J | dense / 42.73% | 0.363 µJ | -61.2% (low acc.) |
+| Event-Driven SNN T=4 | 81.03% | ? | 28.54% / 30.97% | 0.209 µJ | -77.6% |
+| Conv-Event-SNN (rate coding) | 80.44% | ? | 28.54% in / 9.17% conv | 0.126 µJ | -86.5% |
+| Direct-Coding Conv-SNN | 81.30% | ? | 36.61% / 24.96% | 1.724 µJ | +84.4% |
+| Membrane-Readout Conv-SNN (λ=0.05) | 89.79% | ? | 37.39% / 20.20% | 1.082 µJ | +15.7% |
+| Pareto Conv-SNN (λ=0.5) | 77.38% | ? | 0.36% / 5.09% | 0.264 µJ | -71.8% |
+| **Balanced Conv-SNN (λ=0.08)** | **87.40%** | ? | **4.45% / 14.54%** | **0.300 µJ** | **-67.9%** |
 
-**Observations.** (1) The standard SNN is sparse but uses more GPU energy than the ANN: dense hardware does not exploit zeros. (2) Accuracy saturates at T=4; larger T wastes compute. (3) The dense first layer dominates SOP cost. (4) Rate-coded input makes both layers event-driven. (5) Convolution reduces energy but rate-coded conv alone does not close the accuracy gap. (6) Direct static encoding improves feature extraction but makes the first conv dense. (7) Membrane-potential readout reaches 89.79% (above ANN) but at higher energy. (8) Strong sparsity regularization collapses activity and accuracy. (9) Moderate regularization (?=0.08) yields the Pareto-dominant balanced point.
+**Observations.** (1) The standard SNN is sparse but uses more GPU energy than the ANN: dense hardware does not exploit zeros. (2) Accuracy saturates at T=4; larger T wastes compute. (3) The dense first layer dominates SOP cost. (4) Rate-coded input makes both layers event-driven. (5) Convolution reduces energy but rate-coded conv alone does not close the accuracy gap. (6) Direct static encoding improves feature extraction but makes the first conv dense. (7) Membrane-potential readout reaches 89.79% (above ANN) but at higher energy. (8) Strong sparsity regularization collapses activity and accuracy. (9) Moderate regularization (λ=0.08) yields the Pareto-dominant balanced point.
 
 ### 3.3 Pareto front
 
