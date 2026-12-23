@@ -81,3 +81,19 @@ Use NeuroBench (DOI 10.1038/s41467-025-56739-4) and Horowitz (DOI
 - Evaluate CPU/GPU and a neuromorphic target where available. Do not extrapolate
   measured dense GPU performance to neuromorphic hardware.
 - Publish logs, checkpoints, environment, split, raw and aggregate results.
+
+## Prespecified statistical contrast
+
+After locking a single SNN candidate and a scientifically justified margin,
+run the paired-seed analysis. For example, if the candidate occupies index 1:
+
+```bash
+python -m src.stats_v2 results/v2_test.json --candidate-index 1 --margin-pp 1.0 --out results/v2_paired.json
+```
+
+The 1-point margin is illustrative, not a scientifically approved threshold.
+The report gives a two-sided 95% Student interval for the paired accuracy
+difference, flags the lower bound relative to zero and minus the margin, and
+documents assumptions. It does not account for test-sample uncertainty or
+multiple comparisons. Do not claim statistical equivalence from a failure to
+reject superiority.
