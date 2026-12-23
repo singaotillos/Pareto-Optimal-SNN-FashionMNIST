@@ -36,6 +36,9 @@ An independent mini research project (Master's / engineering level) exploring **
 
 **Headline finding:** across 5 fixed seeds, the Balanced Conv-SNN reaches **87.71% ± 0.37%** at **0.300 ± 0.004 µJ/image**, versus **85.59% ± 0.39%** (ANN, 2 epochs) and **87.34% ± 0.21%** (ANN, 6 epochs) at **0.935 µJ/image**. This confirms a Pareto-dominant accuracy/energy trade-off versus the original ANN baseline, with comparable-to-slightly-higher mean accuracy than the iso-epoch ANN at ~68% lower estimated inference energy.
 
+![Accuracy?energy Pareto frontier (ANN vs. SNN)](pareto_frontier_snn_en.png)
+
+
 ## What the Experiments Show
 
 1. **Real sparsity, GPU mismatch (Exp. 1).** The SNN activates only ~26.6% of hidden neurons, but on a dense GPU it consumes *more* energy (82.72 J vs. 69.43 J). Sparsity only pays off on hardware that can skip zero events.
