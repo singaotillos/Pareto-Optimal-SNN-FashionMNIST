@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it using this metadata."
+title: "Sparse Spiking Convolutional Networks for Frugal AI: An Accuracy-Energy Pareto Study on Fashion-MNIST"
+type: software
+authors:
+  - family-names: "Lmaimouni"
+    given-names: "Ayoub"
+    affiliation: "Independent Researcher, Tangier, Morocco"
+version: "1.0.0"
+date-released: "2026-04-11"
+repository-code: "https://github.com/singaotillos/Pareto-Optimal-SNN-FashionMNIST"
+keywords:
+  - frugal-ai
+  - green-ai
+  - spiking-neural-networks
+  - neuromorphic-computing
+  - energy-efficiency
+  - fashion-mnist
+  - pytorch
+  - snntorch
+license: MIT
+abstract: >-
+  An experimental study comparing ANN and SNN models on Fashion-MNIST,
+  showing a balanced convolutional SNN (membrane-potential readout, spike-rate
+  regularization) that is Pareto-dominant versus an ANN baseline: 87.40%
+  accuracy at 0.300 uJ/image (estimated SOP energy), compared with 85.99% at
+  0.935 uJ/image.

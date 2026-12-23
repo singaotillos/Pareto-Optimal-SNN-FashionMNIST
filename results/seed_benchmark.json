@@ -1,0 +1,119 @@
+{
+  "config": {
+    "seeds": [
+      42,
+      123,
+      2026,
+      7,
+      999
+    ],
+    "epochs_ann": [
+      2,
+      6
+    ],
+    "epochs_snn": 6,
+    "lambda_reg": 0.08,
+    "device": "cuda",
+    "note": "Fixed-seed multi-run benchmark; GPU results may still vary slightly across hardware/drivers."
+  },
+  "ann": {
+    "accuracy_pct_by_epoch_budget": {
+      "2_epochs": {
+        "mean": 85.59,
+        "std": 0.3860051813123784,
+        "min": 85.1,
+        "max": 86.23
+      },
+      "6_epochs": {
+        "mean": 87.34400000000001,
+        "std": 0.20915066339842286,
+        "min": 87.09,
+        "max": 87.62
+      }
+    },
+    "energy_uj_analytical": 0.9350144
+  },
+  "balanced_conv_snn": {
+    "accuracy_pct": {
+      "mean": 87.71,
+      "std": 0.3667151483099619,
+      "min": 87.12,
+      "max": 88.24
+    },
+    "energy_uj_estimated": {
+      "mean": 0.3002947630772553,
+      "std": 0.004292739056132825,
+      "min": 0.29370280933444975,
+      "max": 0.30469351957580565
+    },
+    "conv1_rate_pct": {
+      "mean": 4.48384022526443,
+      "std": 0.524754224931801,
+      "min": 3.685821136459708,
+      "max": 5.004600891843438
+    },
+    "conv2_rate_pct": {
+      "mean": 14.834941893815994,
+      "std": 0.5113179434034995,
+      "min": 14.030175805091858,
+      "max": 15.42219802737236
+    }
+  },
+  "runs": [
+    {
+      "seed": 42,
+      "ann_accuracy_by_epochs": {
+        "2": 85.1,
+        "6": 87.47
+      },
+      "snn_accuracy_pct": 87.12,
+      "snn_energy_uj": 0.29370280933444975,
+      "snn_conv1_rate_pct": 3.685821136459708,
+      "snn_conv2_rate_pct": 14.462046474218369
+    },
+    {
+      "seed": 123,
+      "ann_accuracy_by_epochs": {
+        "2": 85.36,
+        "6": 87.62
+      },
+      "snn_accuracy_pct": 87.72,
+      "snn_energy_uj": 0.29675088818125245,
+      "snn_conv1_rate_pct": 4.038518704473972,
+      "snn_conv2_rate_pct": 15.10395560413599
+    },
+    {
+      "seed": 2026,
+      "ann_accuracy_by_epochs": {
+        "2": 85.49,
+        "6": 87.09
+      },
+      "snn_accuracy_pct": 88.24,
+      "snn_energy_uj": 0.3027638730030013,
+      "snn_conv1_rate_pct": 4.776439946144819,
+      "snn_conv2_rate_pct": 15.156333558261395
+    },
+    {
+      "seed": 7,
+      "ann_accuracy_by_epochs": {
+        "2": 86.23,
+        "6": 87.11
+      },
+      "snn_accuracy_pct": 87.59,
+      "snn_energy_uj": 0.30356272529176714,
+      "snn_conv1_rate_pct": 4.913820447400212,
+      "snn_conv2_rate_pct": 14.030175805091858
+    },
+    {
+      "seed": 999,
+      "ann_accuracy_by_epochs": {
+        "2": 85.77,
+        "6": 87.43
+      },
+      "snn_accuracy_pct": 87.88,
+      "snn_energy_uj": 0.30469351957580565,
+      "snn_conv1_rate_pct": 5.004600891843438,
+      "snn_conv2_rate_pct": 15.42219802737236
+    }
+  ]
+}
