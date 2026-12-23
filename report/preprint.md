@@ -21,7 +21,7 @@ Spiking Neural Networks (SNNs) replace continuous activations with discrete spik
 
 **Research question.** Can an SNN match or exceed a classic ANN's accuracy on Fashion-MNIST while reducing inference energy, and which design choices control the trade-off?
 
-**Contributions.** (i) A controlled ANN-vs-SNN baseline on Fashion-MNIST with measured GPU energy and an analytical SOP energy model; (ii) an ablation over time steps and input encoding showing the dense-input bottleneck; (iii) a convolutional SNN with membrane-potential readout and differentiable activity regularization that yields a Pareto-dominant accuracy/energy point.
+**Contributions.** (i) A controlled ANN-vs-SNN baseline on Fashion-MNIST with historical CodeCarbon energy estimates and an analytical SOP energy model; (ii) an ablation over time steps and input encoding showing the dense-input bottleneck; (iii) a convolutional SNN with membrane-potential readout and differentiable activity regularization that yields a Pareto-dominant accuracy/energy point.
 
 ## 2. Methodology
 
@@ -78,7 +78,7 @@ Protocol: 5 fixed seeds (`42, 123, 2026, 7, 999`), Tesla T4 GPU, Fashion-MNIST. 
 
 Balanced Conv-SNN activity (mean ± std): Conv1 **4.48% ± 0.52%**, Conv2 **14.83% ± 0.51%**.
 
-**Interpretation.** The multi-seed result confirms the single-run finding: the balanced SNN is Pareto-dominant versus the original 2-epoch ANN baseline (higher accuracy, much lower estimated energy). Against the stronger 6-epoch ANN baseline, it retains ~68% lower estimated energy with comparable-to-slightly-higher mean accuracy (87.71% vs. 87.34%; intervals overlap, so we do not claim a large accuracy gain over the iso-epoch ANN). Raw per-seed values are provided in `results/seed_benchmark.json`.
+**Interpretation.** The multi-seed result confirms the single-run finding: the balanced SNN is Pareto-dominant versus the original 2-epoch ANN baseline (higher accuracy, much lower estimated energy). Against the stronger 6-epoch ANN baseline, it retains ~68% lower estimated energy with comparable-to-slightly-higher mean accuracy (87.71% vs. 87.34%; a paired confirmatory confidence interval is required before claiming superiority or noninferiority). Raw per-seed values are provided in `results/seed_benchmark.json`.
 
 ### 3.2 Exploratory ablation (single run, Experiments 1 ± 9)
 
@@ -115,7 +115,7 @@ The final Pareto plot places models on the accuracy (higher is better) vs. estim
 
 - **Statistical scope:** exploratory ablations are single-run; main benchmark has five fixed seeds and population SD. The paired 95% Student interval for SNN minus 6-epoch ANN accuracy is approximately [-0.32,+1.05] percentage points. Neither superiority nor equivalence is established.
 - **Analytical energy model:** pJ/op constants are order-of-magnitude assumptions, not measurements on neuromorphic silicon.
-- **CodeCarbon granularity:** measures whole-machine inference energy, including overhead.
+- **CodeCarbon granularity:** estimates component energy at limited sampling granularity; this is not an instrumented whole-machine or chip electrical measurement.
 - **Simple baseline:** ANN is an MLP; a capacity-matched CNN baseline would strengthen the comparison.
 - **Small benchmark:** Fashion-MNIST only; results may not transfer to CIFAR-10, ImageNet, or event-based datasets.
 - **Training budget:** short training (2–6 epochs) for iteration speed.
@@ -151,3 +151,7 @@ The final Pareto plot places models on the accuracy (higher is better) vs. estim
 [5] snnTorch Documentation. https://snntorch.readthedocs.io/
 
 [6] Xiao, H., Rasul, K., & Vollgraf, R. (2017). *Fashion-MNIST: a Novel Image Dataset for Benchmarking Machine Learning Algorithms*. arXiv:1708.07747.
+
+## v2.1 research preparation (no new results)
+
+See the [matched-architecture audit](../docs/audit-v2.1.md), [editable architecture](../docs/architecture-v2.md), [related-work comparison](../docs/literature-v2.md) and [locked protocol](../docs/research-v2.md). The existing results are historical; the new CNN comparison has not yet been trained.

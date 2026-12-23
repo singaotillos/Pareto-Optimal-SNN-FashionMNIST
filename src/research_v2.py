@@ -12,6 +12,9 @@ import statistics
 import time
 from pathlib import Path
 import hashlib
+import math
+from .protocol_v21 import SCHEMA, digest, atomic_json, protocol_settings, check_config, check_lock
+from .checkpoints_v21 import save_checkpoint, restore_checkpoint
 
 import numpy as np
 import torch
@@ -129,6 +132,12 @@ def evaluate(model, loader, device, costs):
     accum = dict(r1=0., r2=0., ac2=0., ac3=0.)
     # Forward-only batch timing; transfer and metric overhead excluded.
     elapsed = 0.
+    # Warm the forward path using one batch. Metrics are still computed over
+    # every evaluation sample, including that batch in the subsequent loop.
+    warm = next(iter(loader), None)
+    if warm is not None:
+        model(warm[0].to(device))
+        sync(device)
     for x, y in loader:
         x, y = x.to(device), y.to(device)
         sync(device)
@@ -156,33 +165,70 @@ def evaluate(model, loader, device, costs):
             "parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
             "forward_ms_per_image": elapsed * 1000 / n}
 
-def write_json(path, obj):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n")
-
 def configs(args):
-    if args.phase == "test":
-        locked = json.loads(Path(args.locked_config).read_text())
-        if not isinstance(locked, list) or not locked:
-            raise ValueError("Locked config must be a nonempty JSON list")
-        for cfg in locked:
-            if cfg["mode"] not in MODELS or cfg["steps"] < 1 or cfg["lambda"] < 0:
-                raise ValueError("Invalid locked configuration")
-            if cfg["mode"] in ("cnn", "snn_none") and cfg["lambda"] != 0:
-                raise ValueError("Unregularized configs require lambda=0")
-        return locked
-    return [{"mode": m, "steps": t, "lambda": lam}
+    rates = args.lrs or [args.lr]
+    grid = [{"mode": m, "steps": t, "lambda": lam, "lr": lr}
             for m in args.models
             for t in ([1] if m == "cnn" else args.steps)
-            for lam in ([0.] if m in ("cnn", "snn_none") else args.lambdas)]
+            for lam in ([0.] if m in ("cnn", "snn_none") else args.lambdas)
+            for lr in rates]
+    for cfg in grid:
+        check_config(cfg)
+    if len({digest(c) for c in grid}) != len(grid):
+        raise ValueError("Duplicate configurations")
+    return grid
+
+def source_hash():
+    root=Path(__file__).parent
+    h=hashlib.sha256()
+    for name in ("research_v2.py", "energy.py", "protocol_v21.py", "checkpoints_v21.py"):
+        h.update(name.encode())
+        h.update((root/name).read_bytes())
+    return h.hexdigest()
+
+def run_one(model, loader, eval_loader, optimizer, generator, cfg, seed, args,
+            device, costs, checkpoint, identity):
+    history=[]
+    if checkpoint.exists():
+        if not args.resume:
+            raise FileExistsError(f"Checkpoint exists: {checkpoint}; use --resume")
+        history, result=restore_checkpoint(checkpoint,identity,model,optimizer,generator)
+        if result is not None:
+            return result
+    if len(history)>args.epochs:
+        raise ValueError("Checkpoint epoch exceeds target")
+    for epoch in range(len(history),args.epochs):
+        model.train()
+        n,total_loss=0,0.
+        start=time.perf_counter()
+        for x,y in loader:
+            x,y=x.to(device),y.to(device)
+            optimizer.zero_grad(set_to_none=True)
+            logits,activity=model(x)
+            loss=loss_for(model,logits,y,activity,cfg["mode"],cfg["lambda"],costs)
+            if not torch.isfinite(loss):
+                raise FloatingPointError("Nonfinite training loss")
+            loss.backward()
+            optimizer.step()
+            total_loss += loss.detach().item()*len(y)
+            n += len(y)
+        sync(device)
+        entry={"epoch":epoch+1,"loss":total_loss/n,"seconds":time.perf_counter()-start}
+        history.append(entry)
+        save_checkpoint(checkpoint,identity,model,optimizer,generator,history)
+        print(cfg,seed,entry,flush=True)
+    metrics=evaluate(model,eval_loader,device,costs)
+    result={"config":cfg,"seed":seed,"training_loss":[h["loss"] for h in history],
+            "epoch_log":history,**metrics}
+    save_checkpoint(checkpoint,identity,model,optimizer,generator,history,result)
+    return result
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dataset", choices=["fashion", "cifar10"], default="fashion")
     p.add_argument("--data-root", default="data")
     p.add_argument("--phase", choices=["validation", "test"], default="validation")
-    p.add_argument("--locked-config", help="Reviewed JSON list of validation-selected configs")
+    p.add_argument("--locked-config", help="Protocol lock generated from validation by src.lock_v2")
     p.add_argument("--models", nargs="+", choices=MODELS, default=list(MODELS))
     p.add_argument("--steps", nargs="+", type=int, default=[4])
     p.add_argument("--lambdas", nargs="+", type=float, default=[.08])
@@ -190,6 +236,10 @@ def main():
     p.add_argument("--split-seed", type=int, default=2026)
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--lr", type=float, default=.001)
+    p.add_argument("--lrs", nargs="+", type=float, help="Validation LR grid, same budget per family")
+    p.add_argument("--checkpoint-dir", default="artifacts/v2-checkpoints")
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--require-cuda", action="store_true", help="Fail rather than silently use CPU")
     p.add_argument("--batch-size", type=int, default=128)
     p.add_argument("--mac-pj", type=float, default=4.6)
     p.add_argument("--ac-pj", type=float, default=.9)
@@ -197,20 +247,44 @@ def main():
     p.add_argument("--out", default="results/v2_validation.json")
     args = p.parse_args()
     if (min(args.steps + args.widths + [args.epochs, args.batch_size]) < 1
-            or min(args.lambdas) < 0 or args.lr <= 0
+            or any(not math.isfinite(x) or x < 0 for x in args.lambdas)
+            or any(not math.isfinite(x) or x <= 0 for x in (args.lrs or [args.lr]))
             or len(set(args.seeds)) != len(args.seeds)):
         p.error("Positive dimensions, learning rate, unique seeds and nonnegative lambdas required")
     if args.phase == "test" and not args.locked_config:
         p.error("Final test requires --locked-config chosen on validation")
     if args.phase == "test" and args.out == "results/v2_validation.json":
         p.error("Supply a distinct --out for final test")
-    grid = configs(args)
+    out=Path(args.out)
+    if out.name in {"seed_benchmark.json", "seed_benchmark_rerun.json"}:
+        p.error("Historical result filenames are reserved")
+    if out.exists():
+        p.error("Final results already exist; choose another output path")
+    if args.phase == "validation" and args.locked_config:
+        p.error("A lock is only used for final test")
+    if args.phase == "test" and args.lrs:
+        p.error("Do not sweep learning rates on the test set")
     costs = Costs(args.mac_pj, args.ac_pj)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.require_cuda and device.type != "cuda":
+        p.error("CUDA required but unavailable")
     cls, channels, size = (datasets.FashionMNIST, 1, 28) if args.dataset == "fashion" else (datasets.CIFAR10, 3, 32)
     transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize((.5,)*channels, (.5,)*channels)])
     data = cls(args.data_root, train=True, download=True, transform=transform)
     train_ids, val_ids = stratified_indices(data.targets, 1/6, args.split_seed)
+    split_sha=hashlib.sha256(json.dumps([train_ids,val_ids]).encode()).hexdigest()
+    code_sha=source_hash()
+    settings=protocol_settings(args)
+    lock=None
+    if args.phase=="test":
+        lock=json.loads(Path(args.locked_config).read_text())
+        grid=check_lock(lock,settings,split_sha,code_sha,args.seeds)
+    else:
+        grid=configs(args)
+    versions={"python":platform.python_version(), "torch":str(torch.__version__),
+              "torchvision":str(torchvision.__version__), "snntorch":str(snn.__version__),
+              "numpy":str(np.__version__), "cuda":torch.version.cuda}
+    gpu=torch.cuda.get_device_name(device) if device.type=="cuda" else None
     train = Subset(data, train_ids)
     eval_data = Subset(data, val_ids)
     if args.phase == "test":
@@ -227,24 +301,16 @@ def main():
             kwargs = dict(channels=channels, size=size, widths=tuple(args.widths))
             model = (CompactCNN(**kwargs) if cfg["mode"] == "cnn" else
                      CompactSNN(**kwargs, steps=cfg["steps"])).to(device)
-            opt = torch.optim.Adam(model.parameters(), lr=args.lr)
-            model.train()
-            history = []
-            for epoch in range(args.epochs):
-                n, total_loss = 0, 0.
-                for x, y in loader:
-                    x, y = x.to(device), y.to(device)
-                    opt.zero_grad(set_to_none=True)
-                    logits, activity = model(x)
-                    loss = loss_for(model, logits, y, activity, cfg["mode"], cfg["lambda"], costs)
-                    loss.backward()
-                    opt.step()
-                    total_loss += loss.detach().item() * len(y)
-                    n += len(y)
-                history.append(total_loss/n)
-            metrics = evaluate(model, loader_eval, device, costs)
-            runs.append({"config": cfg, "seed": seed, "training_loss": history, **metrics})
-            print(cfg, seed, metrics, flush=True)
+            opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"])
+            identity={"schema":SCHEMA,"settings":settings,"config":cfg,"seed":seed,
+                      "phase":args.phase,"split_sha256":split_sha,"code_sha256":code_sha,
+                      "versions":versions,"device":str(device),"gpu":gpu,
+                      "lock_sha256":digest(lock) if lock else None}
+            checkpoint=Path(args.checkpoint_dir)/f'{digest(identity)}.pt'
+            metrics=run_one(model,loader,loader_eval,opt,generator,cfg,seed,args,
+                            device,costs,checkpoint,identity)
+            runs.append(metrics)
+            print(cfg,seed,metrics,flush=True)
     summaries = []
     for cfg in grid:
         rows = [r for r in runs if r["config"] == cfg]
@@ -255,12 +321,10 @@ def main():
                            "sample_std": statistics.stdev(vals) if len(vals)>1 else None}
         summaries.append(result)
     indices = pareto_indices((r["accuracy_pct"]["mean"], r["arithmetic_proxy_uj"]["mean"]) for r in summaries)
-    write_json(args.out, {"protocol": vars(args), "source": "trained_runs",
-               "versions": {"python": platform.python_version(), "torch": torch.__version__,
-                            "torchvision": torchvision.__version__, "snntorch": snn.__version__,
-                            "numpy": np.__version__},
-               "device": str(device), "gpu": torch.cuda.get_device_name(device) if device.type=="cuda" else None,
-               "split_sha256": hashlib.sha256(json.dumps([train_ids,val_ids]).encode()).hexdigest(),
+    atomic_json(args.out, {"schema": SCHEMA, "protocol": vars(args), "source": "trained_runs",
+               "versions": versions, "device": str(device), "gpu": gpu,
+               "split_sha256": split_sha, "code_sha256": code_sha,
+               "locked_config": lock,
                "n_train": len(train_ids), "n_validation": len(val_ids),
                "runs": runs, "summaries": summaries, "pareto_indices": indices})
 

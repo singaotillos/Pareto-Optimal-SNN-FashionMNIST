@@ -1,4 +1,4 @@
-# v2.0 research protocol (work in progress)
+# v2.1 research protocol (work in progress)
 
 **No v2 accuracy or energy results have been measured yet.** The original JSON
 and reported historical results remain unchanged. Do not compare the new exact
@@ -13,8 +13,7 @@ the accounting basis.
    than uniform firing-rate regularization under comparable training budgets.
 3. The arithmetic proxy does not establish wall-plug energy savings.
 
-Use the same widths, seeds, batch order, epoch budget and learning rate. Tune
-each family on validation with comparable search budgets; then lock settings.
+Use the same widths, seeds, batch order and epoch budget. Sweep the same LR grid per family at fixed T and lambda; tune on validation with comparable search budgets; then lock settings. Equal epochs do not mean equal training compute.
 Fashion-MNIST official training set is stratified into 50k/10k; the official
 10k test is not loaded in validation mode. CIFAR-10 is supported as a secondary
 dataset; the event-based benchmarks N-MNIST and DVS Gesture remain future work.
@@ -35,24 +34,34 @@ python -m src.research_v2 --models snn_uniform snn_energy --steps 1 2 4 6 8 10 -
 python -m src.plot_v2 results/v2_sweep.json --out results/v2_pareto.png
 ```
 
-The full sweep is expensive: use a smaller screening grid before confirmation.
-Review the validation results, then manually create a locked JSON list selecting
-configs, e.g. (illustration only; not measured winners):
-
-```json
-[
-  {"mode":"cnn","steps":1,"lambda":0},
-  {"mode":"snn_energy","steps":4,"lambda":0.08}
-]
-```
+The full sweep is expensive. First screen learning rates at fixed T=4 and
+lambda=0.08 with identical seed and LR budgets per family:
 
 ```bash
-python -m src.research_v2 --phase test --locked-config locked.json --seeds 11 19 23 31 47 --out results/v2_test.json
+python -m src.research_v2 --models cnn snn_none snn_uniform snn_energy --steps 4 --lambdas 0.08 --lrs 0.0001 0.0005 0.001 0.002 0.005 --seeds 42 123 2026 --epochs 20 --out results/v2_lr_validation.json --resume
 ```
 
-Keep the split seed, widths, learning rate, dataset, epoch budget and other
-settings identical to the validation protocol. Commit the locked settings and
-the raw JSON before reporting. Never optimize using test scores.
+Review summaries and select exactly one CNN and one primary SNN using a
+prespecified rule. The following indices are placeholders; inspect the
+validation JSON first, do not interpret these as measured winners.
+
+```bash
+python -m src.lock_v2 results/v2_lr_validation.json --indices 0 5 --out results/v2_lock.json
+python -m src.research_v2 --phase test --locked-config results/v2_lock.json --seeds 11 19 23 31 47 --epochs 20 --out results/v2_test.json --resume
+```
+
+The lock binds settings, split, code digest and validation seeds; test
+rejects changes or overlapping seeds. Commit the lock, validation JSON
+and primary contrast plan before test; never optimize using test scores.
+Checkpoint files are saved atomically at each completed epoch. Use the same
+environment and arguments with `--resume`; completed runs are reused,
+interrupted epochs restart from their previous complete checkpoint. Use
+`--checkpoint-dir` for persistent storage and `--require-cuda` on GPU.
+Never load untrusted checkpoints. Final output files are not overwritten.
+
+See the [Colab notebook](../notebook/Research_v2_1_Colab.ipynb),
+[architecture](architecture-v2.md), [audit](audit-v2.1.md) and
+[literature table](literature-v2.md).
 
 ## Energy conventions and limits
 
