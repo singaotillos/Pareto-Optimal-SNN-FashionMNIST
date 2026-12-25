@@ -1,0 +1,17 @@
+{
+  "source_kaggle_version": 387663190,
+  "source_archive_sha256": "0cc7796866305e7e2929dbce58bd2fc70015ad8ec88d648cc199a9a99d88885f",
+  "checkpoint_sha256": {
+    "final-v22/final_checkpoints/052586dc5ce988bcab9ebd2a73d0e0825ff9ec1ebe09d35b3affb7ad111a5fc2.pt": "fb63d35969fe0592860f1591ddceb52ef6a38d309a2c7e78ee4ad1a3be094cb4",
+    "final-v22/final_checkpoints/10ea2c28b8a37ec7b271263107422b0357f221e57786cdd429ecabdc90062fa1.pt": "23bfd9191dc20627aace5ec8c89689c2c720ec7605bc2a347c11d78c34b89e96",
+    "final-v22/final_checkpoints/110d07735245b07f70d7791a7db0b78e65d6a97149ca18e6e92f2e33dce16651.pt": "62ab41499f31005ebf810b090f443429eb42ca1adc5bf64ffc17feda078ff2a4",
+    "final-v22/final_checkpoints/16c588021ff243f71cc5d4031570263021cfc6a81d6820ae8b079a742490e587.pt": "0fe7b79be0596bc6deff130583a1aeffa6ac7286b2dd58368e00d3bf46742dea",
+    "final-v22/final_checkpoints/1e6039a73d86a4f58665237ddbff0922939acd75de9e73e6f02375934539019a.pt": "e2f077ae121605d6dd83d977d1b273d9a214ab69118e19ccdbbfcc42f0b5e818",
+    "final-v22/final_checkpoints/2fb5f44463c49e1280ec229bb12f8c399b1ab6567742e86e0d0ea72e5aedb45f.pt": "656e5a04b51fb990e5f9bd53b22e5f7873fae38ecab5ffe0c7cf95cf8f4df331",
+    "final-v22/final_checkpoints/4415ba0fca555d5551427573cf2cff09f6ba90d5c37d1b6537e5f2562d9bb24e.pt": "54168c95ca83dc4e71c5a84c2d165281cefdf769bb2b7a4763c318c532b65360",
+    "final-v22/final_checkpoints/4b685e77577999b77eb235bddecfd257d316674fdd393c1fb9c7b8cbe8eedd85.pt": "20eb98e555482f1ac4446ceaa38211346a8c1c1276fcdfaf1b5cc641b0ca4684",
+    "final-v22/final_checkpoints/ebaf5cbc68a8186836c2abb40de6f04dba081c55937cbd358490ee9cf73c83d8.pt": "77c0fd25e6a6e103b3a28893d323de4f34cbdc83ffd1a64ebd3d5489f6d9c050",
+    "final-v22/final_checkpoints/ed059b48e542dab9b6ea1429e273c180704defd485c47d74ae16bb301d742741.pt": "c5c442fd18665669f7100ea80fb34d6a0de5a615ab1869fcbe83b5b60cc9cf43"
+  },
+  "note": "Computed from downloaded Kaggle output ZIP. Checkpoints are not committed; hashes record the original bytes."
+}
