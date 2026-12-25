@@ -25,4 +25,8 @@ abstract: >-
   for a six-epoch MLP, with an arithmetic-only energy proxy of 0.300 and
   0.935 uJ/image respectively. Accuracy superiority and physical energy
   savings are not established. The v2 development protocol adds matched
-  comparisons and held-out validation; new results are pending.
+  comparisons and held-out validation. The research branch v2.3 archives a locked
+  CNN/SNN test: 89.930% versus 88.596% accuracy; paired difference -1.334 pp
+  (95% CI [-1.637, -1.031]), failing the 1 pp noninferiority criterion,
+  with 76.91% lower modeled arithmetic cost. This is not measured energy.
+  Citation metadata above still identifies v1; no v2 release is claimed.
