@@ -1,0 +1,15 @@
+{
+  "source_kaggle_version": 387663190,
+  "source_url": "https://www.kaggle.com/code/singaotillos/snn-fashion-mnist-v2-2-final-locked-test/output?scriptVersionId=387663190",
+  "training_revision": "ffb4daae5b0693e0a899d22a30a6c09359c3da54",
+  "postprocessing_revision": "378977dce53e494e34bc8f8fcfb579d7e82df393",
+  "device": "CPU",
+  "retrained": false,
+  "source_recovery": "Full JSON text from original Kaggle file download; source mount unavailable. Checkpoints remain in original version, not copied or loaded.",
+  "source_sha256": "2e59a0a136200ded14bfffeabeab551971ba97f26c02aa6a0e5dcfee004c041a",
+  "analysis_plan_sha256": "0506e7b99bb973115aefcb1cbc0a20e4942313423dca918fed870c9645b04b4c",
+  "generated_sha256": {
+    "paired_stats.json": "f60659654fe2b46784d83d929d6734127bfbcb61446841bb8cab3c56b87b820d",
+    "final_test.svg": "5288141f47ccb5bd2d330152c23daa7a096fd96cf750e65dec3c8cf4d5aceca1"
+  }
+}

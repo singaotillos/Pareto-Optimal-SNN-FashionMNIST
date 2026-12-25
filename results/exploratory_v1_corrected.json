@@ -1,0 +1,15 @@
+{
+  "source": "historical_exploratory_transcription",
+  "provenance": "README.md and docs/scientific-corrections.md at fb055ec; no new runs; values rounded as reported; standard SNN dense MAC corrections from historical firing rates.",
+  "points": [
+    {"model":"Classic ANN","accuracy_pct":85.99,"energy_uj":0.935},
+    {"model":"Standard SNN T=10","accuracy_pct":80.44,"energy_uj":9.238513},
+    {"model":"SNN T=4","accuracy_pct":80.34,"energy_uj":3.695944},
+    {"model":"Event-Driven SNN T=4","accuracy_pct":81.03,"energy_uj":0.209},
+    {"model":"Conv-Event-SNN T=4","accuracy_pct":80.44,"energy_uj":0.126},
+    {"model":"Direct-Coding SNN T=4","accuracy_pct":81.30,"energy_uj":1.724},
+    {"model":"Membrane-Readout SNN λ=0.05","accuracy_pct":89.79,"energy_uj":1.082},
+    {"model":"Strong regularization λ=0.5","accuracy_pct":77.38,"energy_uj":0.264},
+    {"model":"Balanced Conv-SNN λ=0.08","accuracy_pct":87.40,"energy_uj":0.300}
+  ]
+}

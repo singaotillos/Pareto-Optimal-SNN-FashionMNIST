@@ -1,0 +1,21 @@
+{
+  "phase": "test",
+  "candidate": {
+    "mode": "snn_uniform",
+    "steps": 4,
+    "lambda": 0.08,
+    "lr": 0.0005
+  },
+  "n": 5,
+  "mean_difference_pp": -1.3339999999999974,
+  "sample_sd_pp": 0.24378269011560644,
+  "confidence": 0.95,
+  "ci_pp": [
+    -1.636696189701811,
+    -1.0313038102981837
+  ],
+  "margin_pp": 1.0,
+  "lower_bound_above_negative_margin": false,
+  "lower_bound_above_zero": false,
+  "caveats": "Exploratory unless comparison, margin, confidence and analysis were locked before final test. Assumes approximately normal independent seed differences; no multiplicity correction or test-example sampling uncertainty."
+}

@@ -1,0 +1,14 @@
+{
+  "seeds": [
+    11,
+    19,
+    23,
+    31,
+    47
+  ],
+  "epochs": 20,
+  "margin_pp": 1.0,
+  "primary": "paired accuracy difference SNN minus CNN; 95% CI lower bound compared to -1 pp; proxy strictly below CNN",
+  "revision": "ffb4daae5b0693e0a899d22a30a6c09359c3da54",
+  "validation_archive_sha256": "07b611798caaeac0c177258449ef2b6c357aaab0d6a3d3cd2ff8217211256618"
+}

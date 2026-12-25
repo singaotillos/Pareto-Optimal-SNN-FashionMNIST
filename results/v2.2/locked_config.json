@@ -1,0 +1,41 @@
+{
+  "schema": "research-v2.1",
+  "validation_sha256": "4148b155f7a65ef93576e17007e847660ed97e7beca02b96dc50ef963f75e2ac",
+  "settings": {
+    "dataset": "fashion",
+    "split_seed": 2026,
+    "epochs": 20,
+    "batch_size": 128,
+    "widths": [
+      8,
+      16
+    ],
+    "mac_pj": 4.6,
+    "ac_pj": 0.9
+  },
+  "split_sha256": "30f2e1e442d893745b12eddca151e422f82fd21ab9e04e8433c699c19ee8a126",
+  "code_sha256": "10ef6dc437e8b64cd7829d2a03aa10e63e53316b58f3c27a3379e1e5afbf6937",
+  "validation_seeds": [
+    42,
+    123,
+    2026
+  ],
+  "indices": [
+    4,
+    11
+  ],
+  "configs": [
+    {
+      "mode": "cnn",
+      "steps": 1,
+      "lambda": 0.0,
+      "lr": 0.005
+    },
+    {
+      "mode": "snn_uniform",
+      "steps": 4,
+      "lambda": 0.08,
+      "lr": 0.0005
+    }
+  ]
+}
