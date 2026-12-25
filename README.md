@@ -27,6 +27,10 @@ Fashion-MNIST; 60 validation runs (20 configurations × seeds 42, 123, 2026), wi
 
 Reproduce the statistics, selection and proxy on CPU: `python -m unittest discover -s tests -p test_archived_v22.py -v`. See the [full report](docs/research-v2.3.md) for CLI commands, checkpoint manifest and limitations.
 
+## Research v2.4 — exploratory development (planned)
+
+[Protocol and resumable runner](docs/research-v2.4.md): 26 temporal/regularization configurations × 3 new seeds, validation only, plus static INT8 CNN CPU evaluation. No new trained results; the observed v2.2 test is not reused for tuning or claimed as an independent holdout.
+
 ## Historical results (v1 — retained for context)
 
 ### Fixed-seed multi-run benchmark (5 seeds, Tesla T4)
