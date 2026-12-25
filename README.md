@@ -1,10 +1,8 @@
 # Reducing AI Energy Consumption: ANN vs. SNN on Fashion-MNIST
 
-> **Research v2.2 — GPU execution pending.** No new trained v2 results are claimed.
-> See [v2.2 execution and preregistration](docs/research-v2.2.md), [controlled validation protocol](docs/research-v2.md), [scientific corrections](docs/scientific-corrections.md), [v2.1 audit](docs/audit-v2.1.md), [architecture](docs/architecture-v2.md), [literature](docs/literature-v2.md), and [Colab GPU notebook](notebook/Research_v2_1_Colab.ipynb).
-> The historical results below use population SD and an arithmetic-only energy proxy;
-> the architecture-matched CNN comparison and physical validation are still pending.
-> The original plot is retained as historical, not a validated Pareto frontier.
+> **Research v2.3 — locked Fashion-MNIST test completed; results archived.**
+> See [v2.3 results and reproducibility audit](docs/research-v2.3.md), [v2.2 protocol](docs/research-v2.2.md), [architecture](docs/architecture-v2.md), [literature](docs/literature-v2.md), and [scientific corrections](docs/scientific-corrections.md).
+> The matched CNN/SNN comparison does **not** establish noninferiority at the prespecified 1 percentage-point margin. The arithmetic energy proxy is not measured electrical energy. Historical results and figures are retained separately.
 
 An independent mini research project (Master's / engineering level) exploring **frugal AI** (Green AI) through **Spiking Neural Networks (SNNs)**. The goal is to compare a classic dense network (ANN) with neuromorphic SNNs, then optimize the **accuracy / energy** trade-off on Fashion-MNIST.
 
@@ -12,7 +10,24 @@ An independent mini research project (Master's / engineering level) exploring **
 
 > Can a spiking neural network (SNN), which transmits information through sparse spike events, match or exceed a classic ANN's accuracy while significantly reducing inference energy?
 
-## Key Results
+## Locked matched-architecture test (v2.2; archived in v2.3)
+
+Fashion-MNIST; 60 validation runs (20 configurations × seeds 42, 123, 2026), with validation-only selection, followed by 10 final runs (two locked configurations × seeds 11, 19, 23, 31, 47). Both models have 9,146 trainable parameters and use 20 epochs. The selection rule and 1 pp margin were recorded before screening/test according to the archived plan (pilot previously observed).
+
+| Model | Test accuracy (mean ± sample SD) | Arithmetic proxy (µJ/image) | T / λ / LR |
+|---|---:|---:|---|
+| Matched CNN | 89.930% ± 0.181% | 1.334368 ± 0 | 1 / 0 / 0.005 |
+| Conv-SNN, uniform penalty | 88.596% ± 0.394% | 0.308118 ± 0.004905 | 4 / 0.08 / 0.0005 |
+
+**Primary result:** paired SNN − CNN accuracy difference −1.334 percentage points, two-sided 95% Student CI [−1.637, −1.031] pp, n=5. **Noninferiority not demonstrated** at the recorded −1 pp boundary. The SNN arithmetic proxy is 76.91% lower, but its reported instrumented forward time on T4 is about 9.47× higher. Physical energy savings are not established. Both points are non-dominated among these two configurations, not a global Pareto frontier.
+
+![Matched CNN/SNN locked test, mean ± sample SD](results/v2.2/final_test.svg)
+
+[Raw validation](results/v2.2/lr_validation.json) · [Locked configuration](results/v2.2/locked_config.json) · [Raw final runs](results/v2.2/final_test.json) · [Paired statistics](results/v2.2/paired_stats.json) · [Analysis plan](results/v2.2/analysis_plan.json) · [Provenance](results/v2.2/postprocess_provenance.json).
+
+Reproduce the statistics, selection and proxy on CPU: `python -m unittest discover -s tests -p test_archived_v22.py -v`. See the [full report](docs/research-v2.3.md) for CLI commands, checkpoint manifest and limitations.
+
+## Historical results (v1 — retained for context)
 
 ### Fixed-seed multi-run benchmark (5 seeds, Tesla T4)
 
@@ -40,7 +55,7 @@ An independent mini research project (Master's / engineering level) exploring **
 
 > GPU energy measured with [CodeCarbon](https://mlco2.github.io/codecarbon/) on a Tesla T4 (Google Colab). The SOP estimate uses order-of-magnitude assumptions (4.6 pJ/MAC for ANN dense ops, 0.9 pJ/SOP for event-driven SNN ops; neuromorphic-hardware-inspired reference, e.g. Intel Loihi).
 
-**Headline finding:** across 5 fixed seeds, the Balanced Conv-SNN reaches **87.71% ± 0.37%** at **0.300 ± 0.004 µJ/image**, versus **85.59% ± 0.39%** (ANN, 2 epochs) and **87.34% ± 0.21%** (ANN, 6 epochs) at **0.935 µJ/image**. This describes an observed accuracy/arithmetic-proxy trade-off versus the original ANN baseline, with slightly higher observed mean accuracy (superiority/equivalence not established) than the iso-epoch ANN at ~68% lower estimated inference energy.
+**Historical finding:** across 5 fixed seeds, the Balanced Conv-SNN reaches **87.71% ± 0.37%** at **0.300 ± 0.004 µJ/image**, versus **85.59% ± 0.39%** (ANN, 2 epochs) and **87.34% ± 0.21%** (ANN, 6 epochs) at **0.935 µJ/image**. This describes an observed accuracy/arithmetic-proxy trade-off versus the original ANN baseline, with slightly higher observed mean accuracy (superiority/equivalence not established) than the iso-epoch ANN at ~68% lower estimated inference energy.
 
 ![Historical five-seed benchmark (arithmetic proxy)](figures/historical-seed-benchmark.svg)
 
@@ -116,18 +131,18 @@ This now writes `results/seed_benchmark_rerun.json` (sample SD and batch-size-we
 
 ## Limitations (Honest)
 
-- **Statistical scope:** the flagship ANN vs. Balanced Conv-SNN comparison uses 5 fixed seeds (mean±std/min/max in `results/seed_benchmark.json`); the 9-experiment ablation table is single-run/exploratory.
+- **Statistical scope:** historical v1 uses population SD and exploratory single runs; v2 uses sample SD across five disjoint test seeds with a paired interval. Five seeds and one shared test set do not quantify test-example uncertainty.
 - **GPU determinism:** fixed seeds and deterministic flags are used, but bit-exact results can still vary across GPU hardware/drivers.
 - **GPU energy (CodeCarbon):** machine-level measurement (includes data loading/overhead), not isolated neural compute; hence the complementary SOP estimate.
 - **SOP estimate is analytical:** pJ/op values are literature order-of-magnitude assumptions, not measurements on real neuromorphic hardware.
-- **Short training:** 2–6 epochs depending on experiment; sufficient for comparative trends, not SOTA.
+- **Training budget:** historical v1 used 2–6 epochs; matched v2 used 20 epochs. Equal epochs do not imply equal training compute; neither study targets SOTA.
 - **Benchmark scope:** Fashion-MNIST only; generalization to harder datasets (CIFAR-10, DVS Gesture, N-MNIST) is future work.
-- **Fairness caveat:** the ANN baseline is a simple MLP; a stronger ANN/CNN baseline should be included for a strict architecture-matched comparison.
+- **Fairness caveat:** historical v1 used an MLP; v2 fixes the parameter-count/topology mismatch, but quantized and sparse-aware ANN baselines and hardware measurements remain open.
 
 ## Next Research Directions
 
-- Expand fixed-seed confirmation and report sample SD and confidence intervals.
-- Compare against a small CNN baseline with matched parameter count.
+- Extend independent seed confirmation under a new prespecified protocol (do not retune against the locked test).
+- Compare against quantized and sparse-aware ANN baselines and measure physical energy.
 - Test temporal encodings (latency/TTFS, population coding) vs. rate coding.
 - Sweep regularization strength λ systematically to map the full Pareto front.
 - Evaluate on event-based data (DVS Gesture / N-MNIST) and on neuromorphic hardware/simulators (Intel Lava/Loihi).
