@@ -18,13 +18,13 @@ def paired_summary(baseline, candidate, margin_pp, confidence=.95):
     mean = statistics.mean(diffs)
     sd = statistics.stdev(diffs)
     se = sd / math.sqrt(n)
-    q = t.ppf((1 + confidence)/2, n-1)
+    q = float(t.ppf((1 + confidence)/2, n-1))
     lower, upper = mean-q*se, mean+q*se
     # Two-sided 95% CI corresponds to a conservative one-sided alpha=.025 bound.
     return {"n": n, "mean_difference_pp": mean, "sample_sd_pp": sd,
             "confidence": confidence, "ci_pp": [lower,upper],
-            "margin_pp": margin_pp, "lower_bound_above_negative_margin": lower > -margin_pp,
-            "lower_bound_above_zero": lower > 0}
+            "margin_pp": margin_pp, "lower_bound_above_negative_margin": bool(lower > -margin_pp),
+            "lower_bound_above_zero": bool(lower > 0)}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
