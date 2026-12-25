@@ -1,0 +1,13 @@
+{
+  "margin_pp": 1.0,
+  "justification": "A one percentage point absolute accuracy tolerance is the strict working threshold proposed in the notebook before the pilot; it limits the allowed loss to 100 additional errors per 10,000 images. This is a methodological choice, not an established application requirement. The pilot was observed before this plan was finalized; no screening or test results were used to choose this threshold.",
+  "rule": "max CNN accuracy; lowest proxy SNN strictly below CNN proxy and within accuracy margin; ties higher accuracy then index",
+  "seeds": [
+    11,
+    19,
+    23,
+    31,
+    47
+  ],
+  "revision": "ffb4daae5b0693e0a899d22a30a6c09359c3da54"
+}
