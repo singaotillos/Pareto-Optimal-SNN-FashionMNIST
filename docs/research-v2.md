@@ -1,6 +1,6 @@
 # v2.1 research protocol (work in progress)
 
-**No v2 accuracy or energy results have been measured yet.** The original JSON
+**The v2.2 matched Fashion-MNIST experiment is complete; see the [v2.3 archive](research-v2.3.md).** This document retains the design-stage protocol. The original JSON
 and reported historical results remain unchanged. Do not compare the new exact
 valid-fanout AC counting with historical nominal-rate estimates without labeling
 the accounting basis.
@@ -100,7 +100,7 @@ run the paired-seed analysis. For example, if the candidate occupies index 1:
 python -m src.stats_v2 results/v2_test.json --candidate-index 1 --margin-pp 1.0 --out results/v2_paired.json
 ```
 
-The 1-point margin is illustrative, not a scientifically approved threshold.
+A 1-point margin was adopted as a study-specific methodological threshold for v2.2 before screening/test according to the recorded plan; it is not an independently established application requirement.
 The report gives a two-sided 95% Student interval for the paired accuracy
 difference, flags the lower bound relative to zero and minus the margin, and
 documents assumptions. It does not account for test-sample uncertainty or
