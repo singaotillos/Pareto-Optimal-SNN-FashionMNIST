@@ -1,0 +1,11 @@
+{
+  "status": "selected",
+  "cnn_index": 4,
+  "indices": [
+    4,
+    11
+  ],
+  "margin_pp": 1.0,
+  "rule": "max CNN accuracy; minimum SNN arithmetic proxy strictly below CNN and within accuracy margin; ties higher accuracy then index",
+  "validation_sha256": "4148b155f7a65ef93576e17007e847660ed97e7beca02b96dc50ef963f75e2ac"
+}
