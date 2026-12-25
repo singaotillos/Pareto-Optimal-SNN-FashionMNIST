@@ -1,8 +1,6 @@
 # v2.2 — preregistration and GPU execution checklist
 
-Status: **prepared, not executed on Fashion-MNIST**. Synthetic tests validate
-the pipeline only; they are not model-performance evidence. No trained
-v2 results or physical energy measurements are provided.
+Status: **executed on Fashion-MNIST; archived in v2.3.** See [results and reproducibility audit](research-v2.3.md). The following checklist records the pre-execution procedure; the approved study-specific 1.0 pp margin and locked test results are now in `results/v2.2/`. No physical energy measurements are provided.
 
 ## Before the validation screen
 
@@ -43,4 +41,4 @@ test until the plan has been approved and archived.
 
 The arithmetic proxy is conditional on illustrative coefficient choices,
 not hardware power measurements. Report physical energy separately.
-Do not merge this branch or publish a result until experiments finish.
+Experiments have finished; review the results and limitations before merging or formal publication.
